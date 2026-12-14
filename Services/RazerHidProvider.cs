@@ -90,15 +90,33 @@ public class RazerHidProvider : IBatteryProvider
                 if (!path.Contains("vid_1532", StringComparison.OrdinalIgnoreCase))
                     continue;
 
-                using var handle = CreateFile(
+                // IMPORTANT: On Windows, primary mouse HID collections (MI_00 — used by Razer Viper V3 Pro 0x00C1,
+                // DeathAdder V3 Pro 0x00B7, Viper V2 Pro 0x00A6) are locked against GENERIC_READ|GENERIC_WRITE
+                // by mouclass, but HidD_SetFeature / HidD_GetFeature work cleanly with dwDesiredAccess = 0!
+                var handle = CreateFile(
                     path,
-                    GENERIC_READ | GENERIC_WRITE,
+                    0,
                     FILE_SHARE_READ | FILE_SHARE_WRITE,
                     IntPtr.Zero,
                     OPEN_EXISTING,
                     0,
                     IntPtr.Zero);
 
+                if (handle.IsInvalid)
+                {
+                    handle.Dispose();
+                    handle = CreateFile(
+                        path,
+                        GENERIC_READ | GENERIC_WRITE,
+                        FILE_SHARE_READ | FILE_SHARE_WRITE,
+                        IntPtr.Zero,
+                        OPEN_EXISTING,
+                        0,
+                        IntPtr.Zero);
+                }
+
+                using (handle)
+                {
                 if (handle.IsInvalid) continue;
 
                 var attrs = new HIDD_ATTRIBUTES { Size = Marshal.SizeOf<HIDD_ATTRIBUTES>() };
@@ -176,6 +194,7 @@ public class RazerHidProvider : IBatteryProvider
                     IsExactPercent: true,
                     PollingRateHz: isAwake ? pollingHz : null
                 ));
+                } // end using (handle)
             }
         }
         catch (Exception ex)

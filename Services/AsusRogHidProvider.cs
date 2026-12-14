@@ -87,11 +87,8 @@ public class AsusRogHidProvider : IBatteryProvider
                     continue;
 
                 string? prod = ReadProductString(handle);
-                // Skip ASUS motherboard RGB/LED controllers (e.g. "AURA LED Controller")
-                if (!string.IsNullOrWhiteSpace(prod) &&
-                    (prod.Contains("AURA", StringComparison.OrdinalIgnoreCase) ||
-                     prod.Contains("LED Controller", StringComparison.OrdinalIgnoreCase) ||
-                     prod.Contains("Motherboard", StringComparison.OrdinalIgnoreCase)))
+                // Skip ASUS motherboard RGB/LED controllers AND wired-only ROG keyboards/peripherals (no battery!)
+                if (!string.IsNullOrWhiteSpace(prod) && IsWiredOrNonBatteryAsusDevice(prod))
                 {
                     continue;
                 }
@@ -117,17 +114,33 @@ public class AsusRogHidProvider : IBatteryProvider
 
                 int? pct = null;
                 bool isCharging = false;
+                string rawHex = BitConverter.ToString(rx, 0, Math.Min(read, 16));
 
                 // Standard Windows HID response includes Report ID at index 0
                 if (rx[1] == 0x12 && rx[2] == 0x07)
                 {
-                    if (rx[5] <= 100) pct = rx[5];
-                    isCharging = rx[10] > 0;
+                    // Guard against wired devices echoing error/status codes (e.g. rx[3]=0xFF or rx[4]=0xFF)
+                    if (rx[3] != 0xFF && rx[4] != 0xFF && rx[5] is >= 2 and <= 100)
+                    {
+                        pct = rx[5];
+                        isCharging = rx[10] > 0;
+                    }
+                    else
+                    {
+                        diagnostics.Add($"[ASUS ROG Skip] PID=0x{attrs.ProductID:X4} '{prod}' non-battery/wired reply Raw={rawHex}");
+                    }
                 }
                 else if (rx[0] == 0x12 && rx[1] == 0x07)
                 {
-                    if (rx[4] <= 100) pct = rx[4];
-                    isCharging = rx[9] > 0;
+                    if (rx[2] != 0xFF && rx[3] != 0xFF && rx[4] is >= 2 and <= 100)
+                    {
+                        pct = rx[4];
+                        isCharging = rx[9] > 0;
+                    }
+                    else
+                    {
+                        diagnostics.Add($"[ASUS ROG Skip] PID=0x{attrs.ProductID:X4} '{prod}' non-battery/wired reply Raw={rawHex}");
+                    }
                 }
 
                 if (!pct.HasValue) continue;
@@ -145,7 +158,7 @@ public class AsusRogHidProvider : IBatteryProvider
                     : DeviceClassifier.Classify(finalName, "ASUS ROG");
 
                 bool isAwake = pct.Value > 0 || isCharging;
-                diagnostics.Add($"[ASUS ROG HID] PID=0x{attrs.ProductID:X4} -> {finalName} | {pct}% (Charging={isCharging})");
+                diagnostics.Add($"[ASUS ROG HID] PID=0x{attrs.ProductID:X4} -> {finalName} | {pct}% (Charging={isCharging}) Raw={rawHex}");
 
                 results.Add(new BatteryReading(
                     Id: $"rog_{attrs.ProductID:X4}",
@@ -167,5 +180,30 @@ public class AsusRogHidProvider : IBatteryProvider
         }
 
         return results;
+    }
+
+    private static bool IsWiredOrNonBatteryAsusDevice(string productName)
+    {
+        string lower = productName.ToLowerInvariant();
+        if (lower.Contains("aura") ||
+            lower.Contains("led controller") ||
+            lower.Contains("motherboard") ||
+            lower.Contains("falchion ace hfx") ||
+            lower.Contains(" hfx") ||
+            lower.Contains("wired"))
+            return true;
+
+        // Wired-only ROG keyboards that do not have "wireless" / "azoth" / "nx" wireless receivers
+        if (lower.Contains("keyboard") &&
+            !lower.Contains("wireless") &&
+            !lower.Contains("azoth") &&
+            !lower.Contains("scope ii 96") &&
+            !lower.Contains("falchion rx") &&
+            !lower.Contains("receiver") &&
+            !lower.Contains("dongle") &&
+            !lower.Contains("omni"))
+            return true;
+
+        return false;
     }
 }
