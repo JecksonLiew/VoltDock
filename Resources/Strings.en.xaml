@@ -1,0 +1,91 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Widget Header & Tooltips -->
+    <sys:String x:Key="Str_Scanning">Scanning...</sys:String>
+    <sys:String x:Key="Str_NoDevices">No devices</sys:String>
+    <sys:String x:Key="Str_TipRefresh">Refresh battery now</sys:String>
+    <sys:String x:Key="Str_TipCompact">Toggle Card / Compact view</sys:String>
+    <sys:String x:Key="Str_TipPin">Pin / Unpin Always on Top</sys:String>
+    <sys:String x:Key="Str_TipTheme">Switch Dark Glass / Light Frost</sys:String>
+    <sys:String x:Key="Str_TipSettings">Settings &amp; Hardware Diagnostics</sys:String>
+    <sys:String x:Key="Str_TipHide">Hide to System Tray</sys:String>
+    <sys:String x:Key="Str_TipDrag">Drag vertically to reorder priority</sys:String>
+    <sys:String x:Key="Str_TipColor">Click to customize device color</sys:String>
+
+    <!-- Card & Status -->
+    <sys:String x:Key="Str_Charging">Charging</sys:String>
+    <sys:String x:Key="Str_DemoBadge">Demo Mode</sys:String>
+    <sys:String x:Key="Str_DemoBadgeTip">Click to disable Demo Mode and return to live hardware</sys:String>
+    <sys:String x:Key="Str_EmptyTitle">No wireless peripherals detected yet</sys:String>
+    <sys:String x:Key="Str_EmptySub">Make sure your Bluetooth or 2.4GHz mouse, headset, or gamepad is awake</sys:String>
+    <sys:String x:Key="Str_Rescan">Rescan</sys:String>
+    <sys:String x:Key="Str_EnableDemo">Preview with Demo Data</sys:String>
+
+    <!-- Context Menus -->
+    <sys:String x:Key="Str_MenuMoveTop">Move to Top (Highest Priority)</sys:String>
+    <sys:String x:Key="Str_MenuMoveUp">Move Up</sys:String>
+    <sys:String x:Key="Str_MenuMoveDown">Move Down</sys:String>
+    <sys:String x:Key="Str_MenuSetColor">Set Device Color...</sys:String>
+    <sys:String x:Key="Str_MenuRename">Rename Device...</sys:String>
+    <sys:String x:Key="Str_MenuPinTaskbar">Show in Taskbar Pill</sys:String>
+    <sys:String x:Key="Str_MenuHideDevice">Hide Device</sys:String>
+    <sys:String x:Key="Str_PillToggleWidget">Show / Hide Desktop Widget</sys:String>
+    <sys:String x:Key="Str_PillResetPos">Reset to Taskbar Right</sys:String>
+    <sys:String x:Key="Str_PillSettings">Preferences...</sys:String>
+    <sys:String x:Key="Str_PillHide">Hide Taskbar Pill</sys:String>
+
+    <!-- Settings Window -->
+    <sys:String x:Key="Str_SettingsTitle">VoltDock Preferences</sys:String>
+    <sys:String x:Key="Str_AppFullTitle">VoltDock Battery Monitor</sys:String>
+    <sys:String x:Key="Str_AppSubProtocols">BT/BLE · Logitech · Razer · ASUS ROG · SteelSeries · Corsair · HyperX · Xbox/Flydigi</sys:String>
+    <sys:String x:Key="Str_TabGeneral">Appearance &amp; Behavior</sys:String>
+    <sys:String x:Key="Str_TabDiagnostics">Hardware Diagnostics</sys:String>
+    <sys:String x:Key="Str_SecDisplay">Display Modes</sys:String>
+    <sys:String x:Key="Str_ChkWidget">Show Desktop Glass Widget</sys:String>
+    <sys:String x:Key="Str_ChkPill">Show Taskbar Floating Pill</sys:String>
+    <sys:String x:Key="Str_ChkTopmost">Keep Desktop Widget Always on Top</sys:String>
+    <sys:String x:Key="Str_ChkFullscreen">Auto-hide Taskbar Pill during fullscreen games / video</sys:String>
+    <sys:String x:Key="Str_ChkKeepIdle">Remember last battery while sleeping/standby</sys:String>
+    <sys:String x:Key="Str_ChkHideStandbyPill">Auto-hide sleeping devices on Taskbar (animate on wake)</sys:String>
+    <sys:String x:Key="Str_ChkHideStandbyWidget">Also hide sleeping devices in Widget (uncheck for translucent dim)</sys:String>
+    <sys:String x:Key="Str_ChkShowDisc">Show disconnected historical devices in list</sys:String>
+    <sys:String x:Key="Str_SecStyle">Theme &amp; Language</sys:String>
+    <sys:String x:Key="Str_ChkDarkTheme">Dark Acrylic Glass Theme (uncheck for Light Frost)</sys:String>
+    <sys:String x:Key="Str_LblLanguage">Language</sys:String>
+    <sys:String x:Key="Str_LblOpacity">Widget Opacity</sys:String>
+    <sys:String x:Key="Str_SecAlerts">Alerts &amp; Polling</sys:String>
+    <sys:String x:Key="Str_ChkLowAlert">Enable Low Battery Floating Toast Alerts</sys:String>
+    <sys:String x:Key="Str_ChkFastCharge">Fast Charging Detection (~2.5s lightweight 2.4G charge sensor)</sys:String>
+    <sys:String x:Key="Str_LblThreshold">Low Battery Threshold</sys:String>
+    <sys:String x:Key="Str_LblInterval">Refresh Interval</sys:String>
+    <sys:String x:Key="Str_SecSystem">System &amp; Updates</sys:String>
+    <sys:String x:Key="Str_ChkStartup">Start Automatically with Windows</sys:String>
+    <sys:String x:Key="Str_ChkAutoUpdate">Automatically check for VoltDock updates &amp; prompt</sys:String>
+    <sys:String x:Key="Str_LblGitHubRepo">GitHub Repo</sys:String>
+    <sys:String x:Key="Str_ChkDemo">Demo Mode (preview UI with simulated devices)</sys:String>
+    <sys:String x:Key="Str_BtnCheckUpdate">Check Updates</sys:String>
+    <sys:String x:Key="Str_BtnRestoreHidden">Restore Hidden</sys:String>
+    <sys:String x:Key="Str_BtnTestAlert">Test Low Alert</sys:String>
+    <sys:String x:Key="Str_BtnResetPos">Reset Position</sys:String>
+    <sys:String x:Key="Str_BtnClose">Close</sys:String>
+    <sys:String x:Key="Str_BtnRescanHw">Rescan Hardware</sys:String>
+    <sys:String x:Key="Str_BtnCopyAll">Copy All</sys:String>
+    <sys:String x:Key="Str_DiagDesc">Protocol scan results (useful for troubleshooting Bluetooth or 2.4GHz receivers):</sys:String>
+
+    <!-- Color Picker -->
+    <sys:String x:Key="Str_ColorTitle">Set Device Color</sys:String>
+    <sys:String x:Key="Str_ColorHint">Applied to card icon, accent bar, and taskbar pill icon</sys:String>
+    <sys:String x:Key="Str_ColorPresets">Peripheral Presets</sys:String>
+    <sys:String x:Key="Str_ColorHexLbl">Custom Color (HEX)</sys:String>
+    <sys:String x:Key="Str_BtnPalette">Palette...</sys:String>
+    <sys:String x:Key="Str_BtnResetDefault">Reset Default</sys:String>
+    <sys:String x:Key="Str_BtnCancel">Cancel</sys:String>
+    <sys:String x:Key="Str_BtnApply">Apply</sys:String>
+
+    <!-- Alerts & Updater -->
+    <sys:String x:Key="Str_LowBattTitle">Low Peripheral Battery Alert</sys:String>
+    <sys:String x:Key="Str_UpdateTitle">VoltDock Update Available · by Jeckson</sys:String>
+    <sys:String x:Key="Str_BtnLater">Remind Later</sys:String>
+    <sys:String x:Key="Str_BtnUpdateNow">Update &amp; Restart Now</sys:String>
+</ResourceDictionary>

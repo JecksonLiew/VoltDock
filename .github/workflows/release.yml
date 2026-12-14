@@ -1,0 +1,70 @@
+name: Build & Release VoltDock (Zero-Dependency Single EXE)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release version tag (e.g. v1.7.0)'
+        required: true
+        default: 'v1.7.0'
+      notes:
+        description: 'Release notes shown in friends auto-update popup'
+        required: false
+        default: 'VoltDock latest release by Jeckson — Zero-dependency standalone Windows x64 executable with cloud auto-update.'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Determine release version
+        id: ver
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $verNum = $tag.TrimStart('v', 'V')
+          echo "tag=$tag" >> $env:GITHUB_OUTPUT
+          echo "version=$verNum" >> $env:GITHUB_OUTPUT
+
+      - name: Publish Self-Contained Single-File VoltDock.exe (win-x64)
+        shell: pwsh
+        run: |
+          dotnet publish VoltDock.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:Version=${{ steps.ver.outputs.version }} `
+            -p:VoltDockGitHubRepo=${{ github.repository }} `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=None `
+            -p:DebugSymbols=false `
+            -o publish
+
+          Get-Item publish\VoltDock.exe | Select-Object Name, Length
+
+      - name: Create GitHub Release with VoltDock.exe
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: VoltDock ${{ steps.ver.outputs.tag }} (by Jeckson)
+          body: |
+            ${{ inputs.notes || '• 零依赖单文件免安装版 VoltDock.exe（内置 .NET 9 x64 运行库，下载双击即用）\n• 已内置云端自动更新，后续版本发布将自动弹窗一键升级\n• Crafted by Jeckson' }}
+          files: |
+            publish/VoltDock.exe
+          generate_release_notes: true

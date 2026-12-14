@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Win11 Deep Acrylic Glassmorphism (Dark) -->
+    <SolidColorBrush x:Key="WindowTintBrush" Color="#CC11151F"/>
+    <SolidColorBrush x:Key="WindowBorderBrush" Color="#33FFFFFF"/>
+    <SolidColorBrush x:Key="CardBgBrush" Color="#14FFFFFF"/>
+    <SolidColorBrush x:Key="CardHoverBgBrush" Color="#22FFFFFF"/>
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#1CFFFFFF"/>
+    <SolidColorBrush x:Key="IconBadgeBgBrush" Color="#1AFFFFFF"/>
+    <SolidColorBrush x:Key="PillBgBrush" Color="#E0131823"/>
+    <SolidColorBrush x:Key="PillItemBgBrush" Color="#16FFFFFF"/>
+    <SolidColorBrush x:Key="PillItemHoverBgBrush" Color="#28FFFFFF"/>
+    <SolidColorBrush x:Key="PillBorderBrush" Color="#38FFFFFF"/>
+
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#F8FAFC"/>
+    <SolidColorBrush x:Key="SecondaryTextBrush" Color="#94A3B8"/>
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#64748B"/>
+    <SolidColorBrush x:Key="TrackBgBrush" Color="#24FFFFFF"/>
+    <SolidColorBrush x:Key="BadgeBgBrush" Color="#1EFFFFFF"/>
+    <SolidColorBrush x:Key="DividerBrush" Color="#18FFFFFF"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#38BDF8"/>
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#2438BDF8"/>
+    <SolidColorBrush x:Key="ControlBgBrush" Color="#1CFFFFFF"/>
+    <SolidColorBrush x:Key="ControlHoverBrush" Color="#2EFFFFFF"/>
+    <SolidColorBrush x:Key="SettingsBgBrush" Color="#F211151F"/>
+</ResourceDictionary>

@@ -1,0 +1,11 @@
+bin/
+obj/
+dist/
+release/
+publish/
+.build_tmp/
+.nuget_packages/
+.vs/
+*.user
+*.suo
+NuGet.config

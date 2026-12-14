@@ -1,0 +1,91 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Widget Header & Tooltips -->
+    <sys:String x:Key="Str_Scanning">扫描中...</sys:String>
+    <sys:String x:Key="Str_NoDevices">未检测到设备</sys:String>
+    <sys:String x:Key="Str_TipRefresh">立即刷新电量</sys:String>
+    <sys:String x:Key="Str_TipCompact">切换精致卡片 / 极简紧凑视图</sys:String>
+    <sys:String x:Key="Str_TipPin">置顶 / 取消置顶</sys:String>
+    <sys:String x:Key="Str_TipTheme">切换深色毛玻璃 / 清爽浅色</sys:String>
+    <sys:String x:Key="Str_TipSettings">偏好设置与设备诊断</sys:String>
+    <sys:String x:Key="Str_TipHide">隐藏到系统托盘</sys:String>
+    <sys:String x:Key="Str_TipDrag">上下拖拽调整优先顺序</sys:String>
+    <sys:String x:Key="Str_TipColor">点击自定义设备颜色</sys:String>
+
+    <!-- Card & Status -->
+    <sys:String x:Key="Str_Charging">充电中</sys:String>
+    <sys:String x:Key="Str_DemoBadge">演示模式</sys:String>
+    <sys:String x:Key="Str_DemoBadgeTip">点击关闭演示模式并切回真实硬件检测</sys:String>
+    <sys:String x:Key="Str_EmptyTitle">暂未检测到带电量回传的无线外设</sys:String>
+    <sys:String x:Key="Str_EmptySub">请确保蓝牙耳机、鼠标或 2.4G 接收器已连接并唤醒</sys:String>
+    <sys:String x:Key="Str_Rescan">重新扫描</sys:String>
+    <sys:String x:Key="Str_EnableDemo">开启演示数据预览</sys:String>
+
+    <!-- Context Menus -->
+    <sys:String x:Key="Str_MenuMoveTop">移至最前（最高优先）</sys:String>
+    <sys:String x:Key="Str_MenuMoveUp">上移一位</sys:String>
+    <sys:String x:Key="Str_MenuMoveDown">下移一位</sys:String>
+    <sys:String x:Key="Str_MenuSetColor">设置设备颜色...</sys:String>
+    <sys:String x:Key="Str_MenuRename">重命名设备...</sys:String>
+    <sys:String x:Key="Str_MenuPinTaskbar">在任务栏胶囊中显示</sys:String>
+    <sys:String x:Key="Str_MenuHideDevice">隐藏此设备</sys:String>
+    <sys:String x:Key="Str_PillToggleWidget">展开 / 收起桌面小组件</sys:String>
+    <sys:String x:Key="Str_PillResetPos">复位到任务栏右侧</sys:String>
+    <sys:String x:Key="Str_PillSettings">偏好设置...</sys:String>
+    <sys:String x:Key="Str_PillHide">隐藏任务栏胶囊</sys:String>
+
+    <!-- Settings Window -->
+    <sys:String x:Key="Str_SettingsTitle">VoltDock 偏好设置</sys:String>
+    <sys:String x:Key="Str_AppFullTitle">VoltDock 无线外设电量管家</sys:String>
+    <sys:String x:Key="Str_AppSubProtocols">蓝牙/BLE · Logitech · Razer · ASUS ROG · SteelSeries · Corsair · HyperX · Xbox/Flydigi</sys:String>
+    <sys:String x:Key="Str_TabGeneral">外观与显示</sys:String>
+    <sys:String x:Key="Str_TabDiagnostics">硬件诊断日志</sys:String>
+    <sys:String x:Key="Str_SecDisplay">显示形态</sys:String>
+    <sys:String x:Key="Str_ChkWidget">显示桌面悬浮磨砂小组件 (Desktop Widget)</sys:String>
+    <sys:String x:Key="Str_ChkPill">显示任务栏胶囊电量条 (Taskbar Pill)</sys:String>
+    <sys:String x:Key="Str_ChkTopmost">桌面小组件始终置顶 (Always on Top)</sys:String>
+    <sys:String x:Key="Str_ChkFullscreen">全屏游戏 / 看视频时自动隐藏任务栏胶囊</sys:String>
+    <sys:String x:Key="Str_ChkKeepIdle">休眠待机时保留上次电量记忆</sys:String>
+    <sys:String x:Key="Str_ChkHideStandbyPill">任务栏自动隐藏休眠设备（唤醒时动画弹出）</sys:String>
+    <sys:String x:Key="Str_ChkHideStandbyWidget">桌面面板也隐藏休眠设备（不勾选则半透明弱化显示）</sys:String>
+    <sys:String x:Key="Str_ChkShowDisc">列表中保留已断开的历史外设</sys:String>
+    <sys:String x:Key="Str_SecStyle">视觉与语言</sys:String>
+    <sys:String x:Key="Str_ChkDarkTheme">深色毛玻璃主题（取消勾选切换为清爽浅色）</sys:String>
+    <sys:String x:Key="Str_LblLanguage">界面语言</sys:String>
+    <sys:String x:Key="Str_LblOpacity">小组件透明度</sys:String>
+    <sys:String x:Key="Str_SecAlerts">提醒与刷新</sys:String>
+    <sys:String x:Key="Str_ChkLowAlert">开启低电量悬浮弹窗提醒</sys:String>
+    <sys:String x:Key="Str_ChkFastCharge">极速充电感应（每 2.5 秒轻量检测 2.4G 插拔充电，低延迟）</sys:String>
+    <sys:String x:Key="Str_LblThreshold">低电量提醒阈值</sys:String>
+    <sys:String x:Key="Str_LblInterval">后台刷新间隔</sys:String>
+    <sys:String x:Key="Str_SecSystem">系统与更新</sys:String>
+    <sys:String x:Key="Str_ChkStartup">随 Windows 开机自动启动</sys:String>
+    <sys:String x:Key="Str_ChkAutoUpdate">自动检测 VoltDock 新版本并弹窗一键热更新</sys:String>
+    <sys:String x:Key="Str_LblGitHubRepo">云端更新仓库</sys:String>
+    <sys:String x:Key="Str_ChkDemo">演示模式（用模拟外设数据预览 UI 效果）</sys:String>
+    <sys:String x:Key="Str_BtnCheckUpdate">检查更新</sys:String>
+    <sys:String x:Key="Str_BtnRestoreHidden">恢复已隐藏设备</sys:String>
+    <sys:String x:Key="Str_BtnTestAlert">测试低电量弹窗</sys:String>
+    <sys:String x:Key="Str_BtnResetPos">重置位置</sys:String>
+    <sys:String x:Key="Str_BtnClose">关闭</sys:String>
+    <sys:String x:Key="Str_BtnRescanHw">重新扫描硬件</sys:String>
+    <sys:String x:Key="Str_BtnCopyAll">一键复制全部</sys:String>
+    <sys:String x:Key="Str_DiagDesc">各协议驱动扫描结果（用于排查蓝牙或 2.4G 接收器识别状态）：</sys:String>
+
+    <!-- Color Picker -->
+    <sys:String x:Key="Str_ColorTitle">设置设备颜色</sys:String>
+    <sys:String x:Key="Str_ColorHint">图标、色条与任务栏胶囊将同步应用此颜色</sys:String>
+    <sys:String x:Key="Str_ColorPresets">常用外设配色</sys:String>
+    <sys:String x:Key="Str_ColorHexLbl">自定义颜色代码 (HEX)</sys:String>
+    <sys:String x:Key="Str_BtnPalette">调色板...</sys:String>
+    <sys:String x:Key="Str_BtnResetDefault">恢复默认</sys:String>
+    <sys:String x:Key="Str_BtnCancel">取消</sys:String>
+    <sys:String x:Key="Str_BtnApply">应用</sys:String>
+
+    <!-- Alerts & Updater -->
+    <sys:String x:Key="Str_LowBattTitle">外设电量偏低提醒</sys:String>
+    <sys:String x:Key="Str_UpdateTitle">发现 VoltDock 新版本 · by Jeckson</sys:String>
+    <sys:String x:Key="Str_BtnLater">稍后提醒</sys:String>
+    <sys:String x:Key="Str_BtnUpdateNow">立即一键更新并重启</sys:String>
+</ResourceDictionary>

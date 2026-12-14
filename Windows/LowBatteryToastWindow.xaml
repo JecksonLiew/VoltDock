@@ -1,0 +1,66 @@
+<Window x:Class="VoltDock.Windows.LowBatteryToastWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:VoltDock.Controls"
+        Title="VoltDock Low Battery Alert"
+        Width="336"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        Topmost="True"
+        ResizeMode="NoResize"
+        MouseLeftButtonUp="Toast_Click">
+
+    <Border Background="{DynamicResource PillBgBrush}"
+            BorderBrush="#88F87171"
+            BorderThickness="1.2"
+            CornerRadius="12"
+            Padding="14,12"
+            Margin="10">
+        <Border.Effect>
+            <DropShadowEffect Color="#EF4444" BlurRadius="20" ShadowDepth="2" Opacity="0.28"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Width="40" Height="40" CornerRadius="10" Background="#26EF4444" Margin="0,0,12,0" VerticalAlignment="Center">
+                <controls:DeviceIconControl x:Name="DevIcon" IconSize="20" IconBrush="#F87171"/>
+            </Border>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{DynamicResource Str_LowBattTitle}"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Foreground="#F87171"/>
+                <TextBlock x:Name="DeviceNameText"
+                           Text="Razer Viper V4 Pro"
+                           FontSize="13.5"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           TextTrimming="CharacterEllipsis"
+                           Margin="0,2,0,0"/>
+                <TextBlock x:Name="BatteryDetailText"
+                           Text="剩余电量仅 15%，建议尽快充电"
+                           FontSize="11.5"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           Margin="0,2,0,0"/>
+            </StackPanel>
+
+            <TextBlock x:Name="PercentText"
+                       Grid.Column="2"
+                       Text="15%"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="#F87171"
+                       VerticalAlignment="Center"
+                       Margin="10,0,0,0"/>
+        </Grid>
+    </Border>
+</Window>
