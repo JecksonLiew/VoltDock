@@ -119,8 +119,8 @@ public class AsusRogHidProvider : IBatteryProvider
                 // Standard Windows HID response includes Report ID at index 0
                 if (rx[1] == 0x12 && rx[2] == 0x07)
                 {
-                    // Guard against wired devices echoing error/status codes (e.g. rx[3]=0xFF or rx[4]=0xFF)
-                    if (rx[3] != 0xFF && rx[4] != 0xFF && rx[5] is >= 2 and <= 100)
+                    // Guard against wired devices echoing error/status codes (rx[3/4]=0xFF or invalid charging flag > 2)
+                    if (rx[3] != 0xFF && rx[4] != 0xFF && rx[5] is >= 2 and <= 100 && rx[10] <= 2)
                     {
                         pct = rx[5];
                         isCharging = rx[10] > 0;
@@ -132,7 +132,7 @@ public class AsusRogHidProvider : IBatteryProvider
                 }
                 else if (rx[0] == 0x12 && rx[1] == 0x07)
                 {
-                    if (rx[2] != 0xFF && rx[3] != 0xFF && rx[4] is >= 2 and <= 100)
+                    if (rx[2] != 0xFF && rx[3] != 0xFF && rx[4] is >= 2 and <= 100 && rx[9] <= 2)
                     {
                         pct = rx[4];
                         isCharging = rx[9] > 0;
@@ -190,7 +190,14 @@ public class AsusRogHidProvider : IBatteryProvider
             lower.Contains("motherboard") ||
             lower.Contains("falchion ace hfx") ||
             lower.Contains(" hfx") ||
-            lower.Contains("wired"))
+            lower.Contains("wired") ||
+            lower.Contains("balteus") ||
+            lower.Contains("throne") ||
+            lower.Contains("chakram core") ||
+            lower.Contains("strix go core") ||
+            lower.Contains("fusion") ||
+            lower.Contains("theta") ||
+            lower.Contains("claymore"))
             return true;
 
         // Wired-only ROG keyboards that do not have "wireless" / "azoth" / "nx" wireless receivers

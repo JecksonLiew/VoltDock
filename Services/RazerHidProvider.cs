@@ -133,6 +133,11 @@ public class RazerHidProvider : IBatteryProvider
                 if (probedPids.Contains(attrs.ProductID))
                     continue;
 
+                string? productStr = ReadProductString(handle);
+                // Skip non-battery Razer accessories & wired-only peripherals (pads, stands, speakers, wired keyboards)
+                if (!string.IsNullOrWhiteSpace(productStr) && IsNonBatteryRazerDevice(productStr))
+                    continue;
+
                 KnownRazerPids.TryGetValue(attrs.ProductID, out var spec);
                 byte[] txCandidates = spec != null
                     ? new[] { spec.PreferredTxId, (byte)0x1F, (byte)0x3F, (byte)0xFF }.Distinct().ToArray()
@@ -147,7 +152,6 @@ public class RazerHidProvider : IBatteryProvider
                     if (TrySendRazerCommand(handle, txId, cmdClass: 0x07, cmdId: 0x80, out byte[] resp))
                     {
                         byte rawLevel = resp[10]; // Data byte 1 (0..255)
-                        // Note: rawLevel == 0 with success can happen if wireless mouse is asleep; check charging too
                         int pct = Math.Clamp((int)Math.Round(rawLevel * 100.0 / 255.0), 0, 100);
                         batteryPercent = pct;
                         workingTxId = txId;
@@ -158,17 +162,18 @@ public class RazerHidProvider : IBatteryProvider
                 if (!batteryPercent.HasValue || !workingTxId.HasValue)
                     continue;
 
-                probedPids.Add(attrs.ProductID);
+                // Verify device also answers 0x07/0x84 (Get Charging Status) with valid boolean (0 or 1);
+                // wired-only Razer devices that lack a battery won't return a valid charging flag.
+                bool validChargingReply = TrySendRazerCommand(handle, workingTxId.Value, cmdClass: 0x07, cmdId: 0x84, out byte[] chgResp)
+                                          && chgResp[10] <= 1;
+                if (!validChargingReply && spec == null)
+                    continue;
 
-                if (TrySendRazerCommand(handle, workingTxId.Value, cmdClass: 0x07, cmdId: 0x84, out byte[] chgResp))
-                {
-                    isCharging = chgResp[10] == 1;
-                }
+                isCharging = validChargingReply && chgResp[10] == 1;
+                probedPids.Add(attrs.ProductID);
 
                 // Read-only polling rate query (never modifies Synapse settings)
                 int? pollingHz = QueryRazerPollingRate(handle, workingTxId.Value, diagnostics);
-
-                string? productStr = ReadProductString(handle);
                 string finalName = !string.IsNullOrWhiteSpace(productStr) &&
                                    !productStr.Contains("HyperPolling", StringComparison.OrdinalIgnoreCase)
                     ? DeviceClassifier.CleanDeviceName(productStr)
@@ -297,5 +302,21 @@ public class RazerHidProvider : IBatteryProvider
 
         // Status byte 0x02 = Command Successful
         return response[1] == 0x02 && response[7] == cmdClass && response[8] == cmdId;
+    }
+
+    private static bool IsNonBatteryRazerDevice(string productName)
+    {
+        string lower = productName.ToLowerInvariant();
+        if (lower.Contains("firefly") || lower.Contains("goliathus") || lower.Contains("strider") ||
+            lower.Contains("base station") || lower.Contains("chroma address") || lower.Contains("nommo") ||
+            lower.Contains("leviathan") || lower.Contains("seiren") || lower.Contains("kiyo") ||
+            lower.Contains("tartarus") || lower.Contains("ornata") || lower.Contains("cynosa") ||
+            lower.Contains("huntsman") || lower.Contains("viper 8khz") || lower.Contains("viper mini"))
+            return true;
+
+        if (lower.Contains("blackwidow") && !lower.Contains("pro") && !lower.Contains("hyperspeed"))
+            return true;
+
+        return false;
     }
 }

@@ -91,6 +91,17 @@ public class SteelSeriesHidProvider : IBatteryProvider
                     continue;
 
                 string? prod = ReadProductString(handle);
+                // Skip wired SteelSeries keyboards, mousepads, mics, speakers
+                if (!string.IsNullOrWhiteSpace(prod) &&
+                    (prod.Contains("Apex", StringComparison.OrdinalIgnoreCase) ||
+                     prod.Contains("QcK", StringComparison.OrdinalIgnoreCase) ||
+                     prod.Contains("Arena", StringComparison.OrdinalIgnoreCase) ||
+                     prod.Contains("Alias", StringComparison.OrdinalIgnoreCase) ||
+                     prod.Contains("Wired", StringComparison.OrdinalIgnoreCase)))
+                {
+                    continue;
+                }
+
                 string sig = $"PID=0x{attrs.ProductID:X4} UP=0x{caps.UsagePage:X4} In={caps.InputReportByteLength} Out={caps.OutputReportByteLength} Name='{prod}'";
                 if (logged.Add(sig))
                     diagnostics.Add($"[SteelSeries Scan] {sig}");

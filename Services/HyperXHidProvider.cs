@@ -82,6 +82,19 @@ public class HyperXHidProvider : IBatteryProvider
                     continue;
                 }
 
+                // Skip wired-only HyperX keyboards, microphones, and wired mice
+                if (!string.IsNullOrWhiteSpace(prod) &&
+                    (prod.Contains("Alloy", StringComparison.OrdinalIgnoreCase) ||
+                     prod.Contains("QuadCast", StringComparison.OrdinalIgnoreCase) ||
+                     prod.Contains("SoloCast", StringComparison.OrdinalIgnoreCase) ||
+                     prod.Contains("DuoCast", StringComparison.OrdinalIgnoreCase) ||
+                     prod.Contains("Pulsefire Surge", StringComparison.OrdinalIgnoreCase) ||
+                     prod.Contains("Pulsefire FPS", StringComparison.OrdinalIgnoreCase) ||
+                     prod.Contains("Wired", StringComparison.OrdinalIgnoreCase)))
+                {
+                    continue;
+                }
+
                 string key = $"{attrs.VendorID:X4}_{attrs.ProductID:X4}";
                 if (foundKeys.Contains(key)) continue;
 

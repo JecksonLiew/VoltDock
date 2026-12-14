@@ -82,6 +82,12 @@ public class CorsairHidProvider : IBatteryProvider
                     continue;
 
                 string? prod = ReadProductString(handle);
+                // IMPORTANT: Skip Corsair PC cooling, RGB hubs, mousepads, wired keyboards, and docks (same VID 0x1B1C!)
+                if (!string.IsNullOrWhiteSpace(prod) && IsNonBatteryCorsairDevice(prod))
+                {
+                    continue;
+                }
+
                 string sig = $"PID=0x{attrs.ProductID:X4} UP=0x{caps.UsagePage:X4} In={caps.InputReportByteLength} Out={caps.OutputReportByteLength} Name='{prod}'";
                 if (logged.Add(sig))
                     diagnostics.Add($"[Corsair Scan] {sig}");
@@ -213,6 +219,25 @@ public class CorsairHidProvider : IBatteryProvider
             pct = Math.Clamp((int)Math.Round(permille / 10.0), 1, 100);
             return true;
         }
+
+        return false;
+    }
+
+    private static bool IsNonBatteryCorsairDevice(string productName)
+    {
+        string lower = productName.ToLowerInvariant();
+        if (lower.Contains("commander") || lower.Contains("lighting node") || lower.Contains("icue link") ||
+            lower.Contains("hydro") || lower.Contains("capellix") || lower.Contains("h100") ||
+            lower.Contains("h115") || lower.Contains("h150") || lower.Contains("h170") ||
+            lower.Contains("mm700") || lower.Contains("mm800") || lower.Contains("st100") ||
+            lower.Contains("nexus") || lower.Contains("psu") || lower.Contains("rm1000") ||
+            lower.Contains("hx1000") || lower.Contains("ax1600") || lower.Contains("wired"))
+            return true;
+
+        if ((lower.Contains("k55") || lower.Contains("k60") || lower.Contains("k65") ||
+             lower.Contains("k70") || lower.Contains("k95") || lower.Contains("k100") ||
+             lower.Contains("strafe")) && !lower.Contains("wireless"))
+            return true;
 
         return false;
     }
