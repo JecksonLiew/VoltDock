@@ -66,7 +66,7 @@ public class UpdateService : IDisposable
         var localManifest = TryReadManifest(Path.Combine(AppContext.BaseDirectory, "version.json"));
         InstalledVersion = localManifest?.Version
                            ?? GetAssemblyVersionString()
-                           ?? "1.7.2";
+                           ?? "1.7.3";
         InstalledBuildId = !string.IsNullOrWhiteSpace(localManifest?.BuildId)
             ? localManifest!.BuildId
             : InstalledVersion;

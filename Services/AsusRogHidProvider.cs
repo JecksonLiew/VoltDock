@@ -97,49 +97,72 @@ public class AsusRogHidProvider : IBatteryProvider
                 if (logged.Add(sig))
                     diagnostics.Add($"[ASUS ROG Scan] {sig}");
 
-                HidD_FlushQueue(handle);
-
-                // ASUS ROG Battery Query: [0x00, 0x12, 0x07] zero-padded to OutputReportByteLength
-                byte[] tx = new byte[caps.OutputReportByteLength];
-                tx[0] = 0x00;
-                tx[1] = 0x12;
-                tx[2] = 0x07;
-
-                if (!WriteOverlapped(handle, tx, timeoutMs: 130))
-                    continue;
-
-                byte[] rx = new byte[caps.InputReportByteLength];
-                int read = ReadOverlapped(handle, rx, timeoutMs: 180);
-                if (read < 11) continue;
+                DeviceCategory inferredCategory = KnownRogPids.TryGetValue(attrs.ProductID, out var knownCat)
+                    ? knownCat.Category
+                    : DeviceClassifier.Classify(prod ?? "", "ASUS ROG");
 
                 int? pct = null;
                 bool isCharging = false;
-                string rawHex = BitConverter.ToString(rx, 0, Math.Min(read, 16));
+                string rawHex = string.Empty;
+                string cmdUsed = string.Empty;
 
-                // Standard Windows HID response includes Report ID at index 0
-                if (rx[1] == 0x12 && rx[2] == 0x07)
+                // ASUS ROG Tri-Mode Keyboards (ROG Azoth 0x1A85, Scope II 96, Falchion) use [0x00, 0x12, 0x01]
+                // where battery % is at rx[6] and charging flag is at rx[9].
+                // ASUS ROG Mice & Headsets use [0x00, 0x12, 0x07] where battery % is at rx[5] and charging is at rx[10].
+                if (inferredCategory == DeviceCategory.Keyboard)
                 {
-                    // Guard against wired devices echoing error/status codes (rx[3/4]=0xFF or invalid charging flag > 2)
-                    if (rx[3] != 0xFF && rx[4] != 0xFF && rx[5] is >= 2 and <= 100 && rx[10] <= 2)
+                    if (TryQueryRogCommand(handle, caps, subCmd: 0x01, out byte[] rxKbd, out int readKbd))
                     {
-                        pct = rx[5];
-                        isCharging = rx[10] > 0;
-                    }
-                    else
-                    {
-                        diagnostics.Add($"[ASUS ROG Skip] PID=0x{attrs.ProductID:X4} '{prod}' non-battery/wired reply Raw={rawHex}");
+                        rawHex = BitConverter.ToString(rxKbd, 0, Math.Min(readKbd, 16));
+                        cmdUsed = "0x12/0x01";
+                        if (readKbd >= 10 && rxKbd[1] == 0x12 && rxKbd[2] == 0x01 &&
+                            rxKbd[6] is >= 1 and <= 100 && rxKbd[9] <= 2)
+                        {
+                            pct = rxKbd[6];
+                            isCharging = rxKbd[9] > 0;
+                        }
+                        else if (readKbd >= 9 && rxKbd[0] == 0x12 && rxKbd[1] == 0x01 &&
+                                 rxKbd[5] is >= 1 and <= 100 && rxKbd[8] <= 2)
+                        {
+                            pct = rxKbd[5];
+                            isCharging = rxKbd[8] > 0;
+                        }
+                        else
+                        {
+                            diagnostics.Add($"[ASUS ROG Skip] PID=0x{attrs.ProductID:X4} '{prod}' kbd 0x12/0x01 reply Raw={rawHex}");
+                        }
                     }
                 }
-                else if (rx[0] == 0x12 && rx[1] == 0x07)
+                else
                 {
-                    if (rx[2] != 0xFF && rx[3] != 0xFF && rx[4] is >= 2 and <= 100 && rx[9] <= 2)
+                    if (TryQueryRogCommand(handle, caps, subCmd: 0x07, out byte[] rx, out int read))
                     {
-                        pct = rx[4];
-                        isCharging = rx[9] > 0;
-                    }
-                    else
-                    {
-                        diagnostics.Add($"[ASUS ROG Skip] PID=0x{attrs.ProductID:X4} '{prod}' non-battery/wired reply Raw={rawHex}");
+                        rawHex = BitConverter.ToString(rx, 0, Math.Min(read, 16));
+                        cmdUsed = "0x12/0x07";
+                        if (read >= 11 && rx[1] == 0x12 && rx[2] == 0x07)
+                        {
+                            if (rx[3] != 0xFF && rx[4] != 0xFF && rx[5] is >= 2 and <= 100 && rx[10] <= 2)
+                            {
+                                pct = rx[5];
+                                isCharging = rx[10] > 0;
+                            }
+                            else
+                            {
+                                diagnostics.Add($"[ASUS ROG Skip] PID=0x{attrs.ProductID:X4} '{prod}' non-battery/wired reply Raw={rawHex}");
+                            }
+                        }
+                        else if (read >= 10 && rx[0] == 0x12 && rx[1] == 0x07)
+                        {
+                            if (rx[2] != 0xFF && rx[3] != 0xFF && rx[4] is >= 2 and <= 100 && rx[9] <= 2)
+                            {
+                                pct = rx[4];
+                                isCharging = rx[9] > 0;
+                            }
+                            else
+                            {
+                                diagnostics.Add($"[ASUS ROG Skip] PID=0x{attrs.ProductID:X4} '{prod}' non-battery/wired reply Raw={rawHex}");
+                            }
+                        }
                     }
                 }
 
@@ -153,18 +176,14 @@ public class AsusRogHidProvider : IBatteryProvider
                         ? known.Name
                         : $"ASUS ROG Wireless ({attrs.ProductID:X4})";
 
-                DeviceCategory category = KnownRogPids.TryGetValue(attrs.ProductID, out var knownCat)
-                    ? knownCat.Category
-                    : DeviceClassifier.Classify(finalName, "ASUS ROG");
-
                 bool isAwake = pct.Value > 0 || isCharging;
-                diagnostics.Add($"[ASUS ROG HID] PID=0x{attrs.ProductID:X4} -> {finalName} | {pct}% (Charging={isCharging}) Raw={rawHex}");
+                diagnostics.Add($"[ASUS ROG HID] PID=0x{attrs.ProductID:X4} ({cmdUsed}) -> {finalName} | {pct}% (Charging={isCharging}) Raw={rawHex}");
 
                 results.Add(new BatteryReading(
                     Id: $"rog_{attrs.ProductID:X4}",
                     Name: finalName,
                     Vendor: "ASUS ROG",
-                    Category: category,
+                    Category: inferredCategory,
                     Protocol: ConnectionProtocol.Lightspeed24G,
                     BatteryPercent: isAwake ? pct.Value : null,
                     IsCharging: isCharging,
@@ -180,6 +199,29 @@ public class AsusRogHidProvider : IBatteryProvider
         }
 
         return results;
+    }
+
+    private static bool TryQueryRogCommand(
+        Microsoft.Win32.SafeHandles.SafeFileHandle handle,
+        HIDP_CAPS caps,
+        byte subCmd,
+        out byte[] rx,
+        out int bytesRead)
+    {
+        rx = new byte[caps.InputReportByteLength];
+        bytesRead = 0;
+
+        HidD_FlushQueue(handle);
+        byte[] tx = new byte[caps.OutputReportByteLength];
+        tx[0] = 0x00;
+        tx[1] = 0x12;
+        tx[2] = subCmd;
+
+        if (!WriteOverlapped(handle, tx, timeoutMs: 130))
+            return false;
+
+        bytesRead = ReadOverlapped(handle, rx, timeoutMs: 180);
+        return bytesRead >= 9;
     }
 
     private static bool IsWiredOrNonBatteryAsusDevice(string productName)
